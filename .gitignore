@@ -1,0 +1,20 @@
+# macOS Finder metadata
+.DS_Store
+**/.DS_Store
+
+# Local editor and OS metadata
+.AppleDouble
+.LSOverride
+._*
+Thumbs.db
+Desktop.ini
+
+# Local environment files
+.env
+.env.*
+!.env.example
+
+# Dependencies and generated output
+node_modules/
+dist/
+coverage/

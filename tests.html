@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="es-MX">
+<head><meta charset="utf-8"><title>Pruebas VerificaMX</title></head>
+<body><pre id="results">Ejecutando…</pre><script src="js/app.js"></script><script>
+const results = [];
+function test(name, fn) { try { fn(); results.push(`PASS ${name}`); } catch (error) { results.push(`FAIL ${name}: ${error.message}`); } }
+function assert(condition, message) { if (!condition) throw new Error(message); }
+const { analyze, inspectUrl } = window.VerificaMX;
+test('categoría desconocida usa configuración segura', () => { const result = analyze('Hola', 'unknown'); assert(result.category === 'unknown', 'Se perdió la categoría original'); });
+test('texto vacío no activa reglas', () => assert(analyze('', 'message').findings.length === 0, 'Se encontraron señales inesperadas'));
+test('solicitud de OTP es señal alta', () => { const result = analyze('Comparte tu código OTP', 'message'); assert(result.risk.level === 'high', 'No clasificó como riesgo alto'); assert(result.findings.some((item) => item.title === 'Solicita un dato de seguridad'), 'Falta señal de dato de seguridad'); });
+test('sin señales se etiqueta como no evaluado', () => assert(analyze('Hola, ¿cómo estás?', 'message').risk.level === 'unknown', 'Se presentó como riesgo bajo'));
+test('score se limita a 100', () => { const result = analyze('Urgente hoy. Comparte código OTP y contraseña, deposita dinero, instala app, rendimiento garantizado 30% sin riesgo', 'message'); assert(result.score <= 100, 'Score superó 100'); });
+test('URL malformada no se etiqueta como fraude', () => { const findings = []; inspectUrl('http://[invalid', (title, description, severity) => findings.push({ title, severity })); assert(findings.length === 1 && findings[0].severity === 'medium', 'Resultado inesperado para URL inválida'); });
+test('URL HTTP activa señal de conexión sin HTTPS', () => { const findings = []; inspectUrl('http://example.com', (title) => findings.push(title)); assert(findings.includes('Conexión sin HTTPS'), 'No detectó HTTP'); });
+document.querySelector('#results').textContent = results.join('\n');
+if (results.some((line) => line.startsWith('FAIL'))) throw new Error('Fallaron pruebas');
+</script></body></html>
